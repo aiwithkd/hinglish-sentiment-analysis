@@ -407,6 +407,60 @@ The live dashboard at https://aiwithkd.github.io/hinglish-sentiment-analysis/ di
 
 ---
 
+## Challenges Faced During Implementation
+
+### 1. Raw text accuracy was higher than normalized accuracy — counterintuitive result
+
+**Problem:** After building the full normalization pipeline, the model trained on raw (non-normalized) text scored 96.4% accuracy, while the normalized version scored 86.6%. This looked like the normalization pipeline was hurting performance, not helping.
+
+**Resolution:** This is expected and intentional. The raw text model trains on the same patterns it sees at test time — the generation templates produce consistent structure, so the model memorizes patterns rather than learning semantics. The normalized model is evaluated on vocabulary-substituted text where Hindi words are mapped to English equivalents — this is genuinely harder and more realistic. The 86.6% figure is the honest number. This distinction was added explicitly to the README to prevent misreading the results.
+
+---
+
+### 2. Negation handling across mixed-language sentence structures
+
+**Problem:** A standard negation rule (flip sentiment if "nahi", "nahi hai", "mat" appears) worked for simple cases but broke on sentences like *"film ki acting toh achi thi lekin story bilkul nahi thi"* — where the negation applies only to the second clause, not the whole sentiment.
+
+**Resolution:** Kept the normalization rule simple and scoped — *"nahi acha"* (not good) maps to *"not good"* as a phrase-level substitution, not a sentence-level negation flip. Sentence-level negation scope detection was documented as a known limitation rather than attempting a partial fix that would introduce new errors.
+
+---
+
+### 3. Romanized Hindi spelling variation — same word, many spellings
+
+**Problem:** The same Hindi word appears in dozens of romanized spellings in practice — "accha", "acha", "achha", "aachha" all mean "good". A simple dictionary lookup would miss all variants except the one in the lexicon.
+
+**Resolution:** Built a longest-match-first lexicon lookup with a manually curated list of ~150 entries covering the most common variants. Did not attempt fuzzy matching (edit distance) because it introduced too many false positives on short tokens — "tha" (was) would fuzzy-match "the" and corrupt English words in mixed sentences.
+
+---
+
+### 4. Language tagger over-tagging English words as Hindi
+
+**Problem:** The token-level language tagger used a simple heuristic: if a token is not in an English dictionary, tag it as Hindi (HI). This caused common English words spelled in non-standard ways (*"thnx"*, *"pls"*, *"gonna"*) to be tagged as Hindi and then incorrectly normalized.
+
+**Resolution:** Added a slang lexicon (~120 entries) as a third category (SL — slang) that is checked before the Hindi check. Tokens in the slang list are tagged SL and passed through without normalization. This correctly handles the most common informal English patterns without needing a full informal-English dictionary.
+
+---
+
+### 5. Dashboard loading from GitHub raw — CORS and caching issues
+
+**Problem:** The dashboard fetches `results.json` from the GitHub raw CDN. During development, stale cached versions of the JSON were being served even after updates, making it look like changes weren't taking effect.
+
+**Resolution:** Added a cache-busting query param (`?v=<timestamp>`) to the fetch URL during testing, and ensured the final `results.json` was committed to the repo before pushing the updated `index.html`. On GitHub Pages, the CDN cache clears within a few minutes of a push.
+
+---
+
+## Future Scope
+
+This project was intentionally built as a standalone, fully offline NLP pipeline. Natural extensions the current architecture supports:
+
+- **Real social media data** — replace the synthetic dataset with scraped Twitter/Instagram comments using the Twitter API or Common Crawl. The normalization pipeline and model are data-source agnostic.
+- **Transformer-based model** — replace TF-IDF + Logistic Regression with a fine-tuned multilingual BERT (MuRIL — specifically trained on Indian languages) for significantly higher accuracy on real-world Hinglish text.
+- **Sentence-level negation scope** — build a dependency-parsing layer that identifies which clause a negation token applies to, rather than treating it as a sentence-level signal.
+- **Expanded lexicon** — the current 150-entry Hinglish lexicon is manually curated. A semi-automated approach using word embeddings to find near-neighbors of known Hindi words in multilingual embedding space could scale this to 10,000+ entries.
+- **Live inference API** — wrap the trained model in a FastAPI endpoint so it can classify new text in real time, without rerunning the full pipeline.
+
+---
+
 ## Author
 
 **Kunal Deokar** — Data professional with experience in analytics pipelines, NLP, and ML model deployment.
