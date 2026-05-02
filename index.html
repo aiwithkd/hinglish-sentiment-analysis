@@ -162,6 +162,36 @@
 
     @media(max-width:1400px){.m-grid{grid-template-columns:repeat(3,1fr)}}
     @media(max-width:1000px){.m-grid{grid-template-columns:1fr 1fr}.g2,.g3,.g4{grid-template-columns:1fr}.feat-cols{grid-template-columns:1fr}.card.full,.card.span2,.card.span3{grid-column:span 1}header,.filters,.page,footer{padding-left:20px;padding-right:20px}}
+    @media(max-width:768px){
+      header{padding:0 16px;height:auto;min-height:56px;flex-wrap:wrap;gap:8px;padding-top:10px;padding-bottom:10px}
+      .logo-text h1{font-size:.85rem}
+      .pills{gap:6px}
+      .pill{font-size:.62rem;padding:3px 8px}
+      .filters{padding:10px 16px;gap:8px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+      .filters label{flex-shrink:0}
+      .filters select{min-width:120px;font-size:.75rem}
+      .search-input{width:160px}
+      .page{padding:16px}
+      .m-grid{grid-template-columns:1fr 1fr;gap:10px}
+      .mval{font-size:1.4rem}
+      .norm-banner{flex-direction:column;gap:12px;padding:16px}
+      .nb-stats{gap:16px;justify-content:flex-start}
+      .nb-arrow{display:none}
+      .card{padding:16px}
+      .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+      table{font-size:.7rem;min-width:700px}
+      footer{flex-direction:column;align-items:flex-start;padding:16px;gap:10px}
+      .fl{flex-wrap:wrap}
+    }
+    @media(max-width:480px){
+      .m-grid{grid-template-columns:1fr}
+      .mcard{padding:14px}
+      .mval{font-size:1.6rem}
+      .nb-stats{gap:12px}
+      .nb-stat .v{font-size:1.2rem}
+      .logo-text p{display:none}
+      .cm-table td{padding:10px 12px;font-size:.82rem;min-width:50px}
+    }
   </style>
 </head>
 <body>
